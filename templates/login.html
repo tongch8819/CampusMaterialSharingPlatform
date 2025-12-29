@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}登录 - 校园资料平台{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">用户登录</h4>
+            </div>
+            <div class="card-body">
+                <form id="loginForm" method="post" action="/api/login/">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="username" class="form-label">用户名（学号/工号）</label>
+                        <input type="text" class="form-control" id="username" name="username" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">密码</label>
+                        <input type="password" class="form-control" id="password" name="password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">登录</button>
+                </form>
+                <div class="mt-3 text-center">
+                    <span>还没有账号？</span>
+                    <a href="/register/" class="text-primary">立即注册</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block js %}
+<script>
+// 登录表单提交处理
+document.getElementById('loginForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const formData = new FormData(this);
+    const response = await fetch('/api/login/', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': formData.get('csrfmiddlewaretoken'),
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            username: formData.get('username'),
+            password: formData.get('password')
+        })
+    });
+    const result = await response.json();
+    if (result.code === 200) {
+        alert('登录成功！');
+        window.location.href = '/';
+    } else {
+        alert('登录失败：' + result.msg);
+    }
+});
+</script>
+{% endblock %}

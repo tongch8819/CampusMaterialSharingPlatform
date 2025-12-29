@@ -1,0 +1,34 @@
+/* 全局样式 */
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* 卡片样式优化 */
+.card {
+    border: none;
+    border-radius: 8px;
+}
+
+.card-header {
+    border-top-left-radius: 8px !important;
+    border-top-right-radius: 8px !important;
+}
+
+/* 导航栏 hover 效果 */
+.nav-link:hover {
+    color: #fff !important;
+    background-color: rgba(255, 255, 255, 0.2);
+    border-radius: 4px;
+}
+
+/* 上传进度条 */
+.progress {
+    height: 25px;
+}
+
+.progress-bar {
+    font-size: 14px;
+    font-weight: 500;
+}

@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+
+{% block title %}首页 - 校园资料平台{% endblock %}
+
+{% block content %}
+<!-- 搜索栏 -->
+<div class="card mb-4 shadow-sm">
+    <div class="card-body">
+        <form class="row g-3">
+            <div class="col-md-8">
+                <input type="text" class="form-control form-control-lg" placeholder="搜索资料标题/关键词...">
+            </div>
+            <div class="col-md-3">
+                <select class="form-select form-select-lg">
+                    <option value="">全部分类</option>
+                    <!-- 后端渲染分类选项 -->
+                </select>
+            </div>
+            <div class="col-md-1">
+                <button type="submit" class="btn btn-primary btn-lg w-100">搜索</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 热门资料 -->
+<h3 class="mb-3">热门资料</h3>
+<div class="row row-cols-1 row-cols-md-3 g-4">
+    <!-- 后端循环渲染资料卡片 -->
+    <div class="col">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">计算机组成原理期末试题</h5>
+                <p class="card-text text-muted">上传者：张三 | 下载：128次</p>
+                <p class="card-text">2024年计组期末真题，含答案解析</p>
+            </div>
+            <div class="card-footer d-flex justify-content-between">
+                <span class="text-secondary">计算机学院 > 计组 > 期末试题</span>
+                <a href="#" class="btn btn-sm btn-primary">下载</a>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">高等数学习题集（同济7版）</h5>
+                <p class="card-text text-muted">上传者：李四 | 下载：96次</p>
+                <p class="card-text">高数课后习题详细解答，含重点题型</p>
+            </div>
+            <div class="card-footer d-flex justify-content-between">
+                <span class="text-secondary">数学学院 > 高数 > 习题</span>
+                <a href="#" class="btn btn-sm btn-primary">下载</a>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">操作系统课件（完整版）</h5>
+                <p class="card-text text-muted">上传者：王老师 | 下载：205次</p>
+                <p class="card-text">操作系统全章节PPT，含课堂笔记</p>
+            </div>
+            <div class="card-footer d-flex justify-content-between">
+                <span class="text-secondary">计算机学院 > 操作系统 > 课件</span>
+                <a href="#" class="btn btn-sm btn-primary">下载</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 分类导航 -->
+<h3 class="mt-5 mb-3">分类导航</h3>
+<div class="row">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">计算机科学与技术</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-6">
+                        <ul class="list-unstyled">
+                            <li><a href="#">计算机组成原理</a></li>
+                            <li><a href="#">操作系统</a></li>
+                            <li><a href="#">数据结构</a></li>
+                            <li><a href="#">Python编程</a></li>
+                        </ul>
+                    </div>
+                    <div class="col-6">
+                        <ul class="list-unstyled">
+                            <li><a href="#">课件 (128)</a></li>
+                            <li><a href="#">习题 (96)</a></li>
+                            <li><a href="#">笔记 (85)</a></li>
+                            <li><a href="#">试题 (72)</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">数学</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-6">
+                        <ul class="list-unstyled">
+                            <li><a href="#">高等数学</a></li>
+                            <li><a href="#">线性代数</a></li>
+                            <li><a href="#">概率论</a></li>
+                            <li><a href="#">离散数学</a></li>
+                        </ul>
+                    </div>
+                    <div class="col-6">
+                        <ul class="list-unstyled">
+                            <li><a href="#">课件 (78)</a></li>
+                            <li><a href="#">习题 (105)</a></li>
+                            <li><a href="#">笔记 (63)</a></li>
+                            <li><a href="#">试题 (89)</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

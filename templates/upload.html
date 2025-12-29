@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+
+{% block title %}上传资料 - 校园资料平台{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm">
+    <div class="card-header bg-primary text-white">
+        <h4 class="mb-0">上传学习资料</h4>
+    </div>
+    <div class="card-body">
+        <form id="uploadForm" enctype="multipart/form-data">
+            {% csrf_token %}
+            <!-- 基础信息 -->
+            <div class="mb-3">
+                <label for="title" class="form-label">资料标题 <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="title" name="title" placeholder="例如：计算机组成原理期末复习课件" required>
+            </div>
+            <div class="mb-3">
+                <label for="description" class="form-label">资料描述</label>
+                <textarea class="form-control" id="description" name="description" rows="3" placeholder="简要描述资料内容..."></textarea>
+            </div>
+            
+            <!-- 文件上传 -->
+            <div class="mb-3">
+                <label for="file" class="form-label">选择文件 <span class="text-danger">*</span></label>
+                <input type="file" class="form-control" id="file" name="file" accept=".pdf,.docx,.doc,.pptx,.ppt,.txt" required>
+                <div class="form-text">支持PDF/Word/PPT/TXT格式，最大支持100MB</div>
+            </div>
+            
+            <!-- 分类选择（从后端加载分类标签） -->
+            <div class="mb-3">
+                <label class="form-label">分类选择 <span class="text-danger">*</span></label>
+                <div class="row g-2">
+                    <div class="col-md-4">
+                        <select class="form-select" id="category1" name="category1">
+                            <option value="">请选择学科</option>
+                            <!-- 后端渲染学科选项 -->
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <select class="form-select" id="category2" name="category2" disabled>
+                            <option value="">请选择课程</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <select class="form-select" id="category3" name="category3" disabled>
+                            <option value="">请选择资料类型</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 共享设置 -->
+            <div class="mb-3">
+                <label class="form-label">共享设置</label>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="is_public" id="publicYes" value="1">
+                    <label class="form-check-label" for="publicYes">
+                        公开共享（所有人可见）
+                    </label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="is_public" id="publicNo" value="0" checked>
+                    <label class="form-check-label" for="publicNo">
+                        私有（仅自己可见）
+                    </label>
+                </div>
+            </div>
+            
+            <!-- 上传按钮 -->
+            <button type="submit" class="btn btn-primary">开始上传</button>
+            <!-- 进度条 -->
+            <div class="mt-3 d-none" id="progressBar">
+                <div class="progress">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%" id="progressValue">0%</div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block js %}
+<script>
+// 加载分类标签（后续对接后端接口）
+async function loadCategories() {
+    const response = await fetch('/api/categories/');
+    const categories = await response.json();
+    // 渲染一级学科
+    const category1 = document.getElementById('category1');
+    categories.filter(c => c.level === 1).forEach(c => {
+        const option = document.createElement('option');
+        option.value = c.id;
+        option.textContent = c.name;
+        category1.appendChild(option);
+    });
+    // 一级分类变化时加载二级课程
+    category1.addEventListener('change', function() {
+        const category2 = document.getElementById('category2');
+        category2.innerHTML = '<option value="">请选择课程</option>';
+        category2.disabled = !this.value;
+        if (this.value) {
+            categories.filter(c => c.parent_id === parseInt(this.value)).forEach(c => {
+                const option = document.createElement('option');
+                option.value = c.id;
+                option.textContent = c.name;
+                category2.appendChild(option);
+            });
+        }
+    });
+    // 二级分类变化时加载三级资料类型
+    document.getElementById('category2').addEventListener('change', function() {
+        const category3 = document.getElementById('category3');
+        category3.innerHTML = '<option value="">请选择资料类型</option>';
+        category3.disabled = !this.value;
+        if (this.value) {
+            categories.filter(c => c.parent_id === parseInt(this.value)).forEach(c => {
+                const option = document.createElement('option');
+                option.value = c.id;
+                option.textContent = c.name;
+                category3.appendChild(option);
+            });
+        }
+    });
+}
+
+// 上传表单处理
+document.getElementById('uploadForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const formData = new FormData(this);
+    const progressBar = document.getElementById('progressBar');
+    const progressValue = document.getElementById('progressValue');
+    
+    // 显示进度条
+    progressBar.classList.remove('d-none');
+    
+    try {
+        const response = await fetch('/api/upload/', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': formData.get('csrfmiddlewaretoken')
+            },
+            body: formData
+        });
+        
+        const result = await response.json();
+        if (result.code === 200) {
+            alert('上传成功！系统正在智能分类...');
+            window.location.href = '/profile/';
+        } else {
+            alert('上传失败：' + result.msg);
+        }
+    } catch (err) {
+        alert('上传出错：' + err.message);
+    } finally {
+        progressBar.classList.add('d-none');
+        progressValue.style.width = '0%';
+        progressValue.textContent = '0%';
+    }
+});
+
+// 页面加载时初始化分类
+window.onload = loadCategories;
+</script>
+{% endblock %}
